@@ -1,0 +1,644 @@
+{% extends "base.html" %}
+{% block title %}Данные за {{ view_date }} - Reflect Wise{% endblock %}
+
+{% block title %}View Data - Reflect Wise{% endblock %}
+
+{% block head_extra %}
+    {# Стили, специфичные для этой страницы, адаптированные для светлой темы #}
+    <style>
+        /* .container стилизуется через base.html и Bootstrap классы */
+        h1 {
+            color: #007bff; /* Стандартный синий Bootstrap */
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .logo-placeholder { /* Замените на ваш реальный логотип, если он есть */
+            display: block; margin: 0 auto 20px auto; width: 60px; height: 60px; 
+            background-color: #007bff; /* Пример цвета */
+            border-radius: 50%; 
+            line-height: 60px; text-align: center; color: white; font-weight: bold; font-size: 1.5rem;
+        }
+        .data-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f8f9fa; /* Bootstrap bg-light */
+            border-radius: 8px;
+            border: 1px solid #dee2e6; /* Bootstrap default border */
+        }
+        .data-section h3 {
+            color: #007bff; /* Цвет заголовков секций */
+            margin-bottom: 15px;
+            border-bottom: 1px solid #dee2e6; /* Разделитель */
+            padding-bottom: 10px;
+        }
+        .data-item {
+            margin-bottom: 15px;
+        }
+        .data-item strong {
+            color: #495057; /* Светлый текст для меток */
+            margin-bottom: 5px;
+        }
+         .data-item p {
+             color: #495057; /* Цвет текста данных (Bootstrap text-muted style) */
+             margin: 0;
+         }
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #007bff;
+            font-weight: bold;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+<style>
+    .container {
+        padding: 20px;
+    }
+
+    h1 {
+        color: #333;
+        text-align: center;
+    }
+
+    .data-section {
+        margin-bottom: 20px;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        background-color: #f9f9f9;
+    }
+
+    .section-title {
+        color: #0056b3;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    li {
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    li:last-child {
+        border-bottom: none;
+    }
+
+    .no-data {
+        font-style: italic;
+        color: #777;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="container card shadow-sm p-3"> {# Используем Bootstrap классы для контейнера и тени #}
+        <div class="text-center mb-4">
+            <div class="logo-placeholder">RW</div> {# Замените на ваш логотип, если есть #}
+            <h1>Данные за {{ view_date }}</h1>
+        </div>
+<div class="container">
+    <h1>Data for {{ view_date }}</h1>
+
+       {# Отображение ежедневного отчета #}
+    <div class="data-section">
+        <h2 class="section-title">Daily Report</h2>
+        {% if report %}
+            <div class="data-section">
+                <h3><i class="fas fa-moon mr-2"></i>Вечерние вопросы</h3>
+                <!-- Чекин по задачам удален отсюда -->
+        <ul>
+            <li><strong>Energy Level:</strong> {{ report.energy_level }}</li>
+            <li><strong>Energy Boosters:</strong> {{ report.energy_boosters }}</li>
+            <li><strong>Top Achievement:</strong> {{ report.top_achievement }}</li>
+            <li><strong>Lesson Learned:</strong> {{ report.lesson_learned }}</li>
+            <li><strong>Gratitude Items:</strong> {{ report.gratitude_items }}</li>
+            <li><strong>Negative Events:</strong> {{ report.negative_events }}</li>
+        </ul>
+        {% else %}
+        <p class="no-data">No daily report data available for this date.</p>
+        {% endif %}
+    </div>
+
+                <div class="data-item">
+                    <strong>1. Что сегодня получилось лучше всего?</strong>
+    <div class="data-section">
+        <h2 class="section-title">Plan for the Day</h2>
+        {% if plan %}
+        <ul>
+            <li><strong>Main Goals:</strong> {{ plan.main_goals }}</li>
+            <li><strong>Pleasure Meaning:</strong> {{ plan.pleasure_meaning }}</li>
+            <li><strong>Obstacle Strategy:</strong> {{ plan.obstacle_strategy }}</li>
+            {% if plan.long_term_benefit %}
+            <li><strong>Long Term Benefit:</strong> {{ plan.long_term_benefit }}</li>
+            {% endif %}
+            {% if plan.strengths_utilization %}
+            <li><strong>Strengths Utilization:</strong> {{ plan.strengths_utilization }}</li>
+            {% endif %}
+            {% if plan.new_skill_application %}
+            <li><strong>New Skill Application:</strong> {{ plan.new_skill_application }}</li>
+            {% endif %}
+            {% if plan.self_care_time %}
+            <li><strong>Self Care Time:</strong> {{ plan.self_care_time }}</li>
+            {% endif %}
+            {% if plan.ideal_day_first_step %}
+            <li><strong>Ideal Day First Step:</strong> {{ plan.ideal_day_first_step }}</li>
+            {% endif %}
+        </ul>
+        {% else %}
+        <p class="no-data">No plan data available for this date.</p>
+        {% endif %}
+    </div>
+
+                    <small class="d-block text-muted mb-1">Фиксирует успехи, укрепляет уверенность.</small>
+                    <p>{{ report.evening_q1 }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>2. Где я сегодня вышел из зоны комфорта?</strong>
+                    <small class="d-block text-muted mb-1">Отслеживает рост через небольшие вызовы.</small>
+                    <p>{{ report.evening_q2 }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>3. Что я понял(а) сегодня о себе или жизни?</strong>
+                    <small class="d-block text-muted mb-1">Накопление мудрости через опыт.</small>
+                    <p>{{ report.evening_q3 }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>4. Какие моменты дня принесли мне радость или умиротворение?</strong>
+                    <small class="d-block text-muted mb-1">Учит замечать позитив в мелочах.</small>
+                    <p>{{ report.evening_q4 }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>5. Что я мог(ла) бы сделать иначе для более удачного дня?</strong>
+                    <small class="d-block text-muted mb-1">Анализ без самокритики, только улучшение.</small>
+                    <p>{{ report.evening_q5 }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>6. Кому и за что я особенно благодарен(а) сегодня?</strong>
+                    <small class="d-block text-muted mb-1">Закрепляет привычку благодарности.</small>
+                    <p>{{ report.evening_q6 }}</p>
+                </div>
+            </div>
+    <div class="data-section">
+        <h2 class="section-title">Emotional Reports</h2>
+        {% if emotional_reports %}
+        <ul>
+            {% for emo in emotional_reports %}
+            <li>
+                <strong>Situation:</strong> {{ emo.situation }}<br>
+                <strong>Thought:</strong> {{ emo.thought }}<br>
+                <strong>Feelings:</strong> {{ emo.feelings }}<br>
+                <strong>Correction:</strong> {{ emo.correction }}<br>
+                <strong>New Feelings:</strong> {{ emo.new_feelings }}<br>
+                <strong>Impact:</strong> {{ emo.impact }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+            <div class="alert alert-secondary" role="alert">
+                Вечерние вопросы за {{ view_date }} не найдены.
+            </div>
+        <p class="no-data">No emotional report data available for this date.</p>
+        {% endif %}
+    </div>
+
+        {# Отображение плана #}
+        {% if plan %}
+            <div class="data-section">
+                <h3><i class="fas fa-sun mr-2"></i>Утренние вопросы (настрой на день)</h3>             
+                <div class="data-item">
+                    <strong>2. Как я могу сделать сегодняшний день немного лучше, чем вчерашний?</strong>
+                    <small class="d-block text-muted mb-1">Стимулирует постоянное улучшение.</small>
+                    <p>{{ plan.morning_q2_improve_day }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>3. Какое качество или mindset мне особенно пригодится сегодня?</strong>
+                    <small class="d-block text-muted mb-1">Напоминает о личностном росте.</small>
+                    <p>{{ plan.morning_q3_mindset }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>4. Кому я могу сегодня помочь или сделать приятное?</strong>
+                    <small class="d-block text-muted mb-1">Развивает доброту и социальные связи.</small>
+                    <p>{{ plan.morning_q4_help_others }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>5. Что меня сегодня вдохновляет или за что я уже сейчас благодарен?</strong>
+                    <small class="d-block text-muted mb-1">Запускает день с позитива.</small>
+                    <p>{{ plan.morning_q5_inspiration }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>6. Как я позабочусь о своем физическом и ментальном здоровье сегодня?</strong>
+                    <small class="d-block text-muted mb-1">Напоминает о балансе.</small>
+                    <p>{{ plan.morning_q6_health_care }}</p>
+                </div>
+                <hr class="my-3">
+                 <h4><i class="fas fa-tasks mr-2"></i>Задачи на день</h4>
+                 {% if plan.main_goals %}
+                        {% for goal in plan.main_goals %}
+                            <div class="data-item">
+                                {{ goal.get('text') }}
+                            </div>
+                        {% endfor %}
+                {% else %}
+                    <p class="text-muted">Задачи на этот день не найдены в плане.</p>
+                {% endif %}
+            </div>
+    <a href="{{ url_for('index') }}">Back to Home</a>
+</div>
+{% endblock %}
+
+            
+{% block scripts %}
+<script>
+    // You can add page-specific scripts here
+</script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+        {% else %} 
+            <div class="alert alert-secondary" role="alert">
+                Утренние вопросы за {{ view_date }} не найдены.
+            </div>
+        {% endif %}
+
+        {# Отображение Дневного Опроса #}
+        {% if daily_survey %}
+            <div class="data-section">
+                <h3><i class="fas fa-clipboard-question mr-2"></i>Дневной опрос</h3>
+                <div class="data-item">
+                    <strong>1. Как я себя чувствую прямо сейчас (эмоционально и физически)?</strong>
+                    <p>{{ daily_survey.q1_current_feeling if daily_survey.q1_current_feeling else '-' }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>2. Насколько успешно я сегодня следую утренним намерениям и планам? Что помогает, а что мешает?</strong>
+                    <p>{{ daily_survey.q2_morning_intentions_follow if daily_survey.q2_morning_intentions_follow else '-' }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>3. С какими неожиданными вызовами или возможностями я столкнулся(лась) сегодня и как я на них отреагировал(а)?</strong>
+                    <p>{{ daily_survey.q3_unexpected_challenges_reaction if daily_survey.q3_unexpected_challenges_reaction else '-' }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>4. Что сегодня больше всего отняло у меня энергии, а что, наоборот, добавило сил или вдохновения?</strong>
+                    <p>{{ daily_survey.q4_energy_drain_gain if daily_survey.q4_energy_drain_gain else '-' }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>5. Какой небольшой, но значимый прогресс в своих целях или личном развитии я могу отметить сегодня?</strong>
+                    <p>{{ daily_survey.q5_small_progress if daily_survey.q5_small_progress else '-' }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>6. Насколько я сегодня был(а) сфокусирован(а) на важном? Что было главным отвлечением и как я с ним справился(лась)?</strong>
+                    <p>{{ daily_survey.q6_focus_distraction if daily_survey.q6_focus_distraction else '-' }}</p>
+                </div>
+                <div class="data-item">
+                    <strong>7. Какое одно небольшое действие я могу предпринять до конца дня, чтобы он стал еще чуточку лучше или чтобы подготовиться к завтрашнему дню?</strong>
+                    <p>{{ daily_survey.q7_action_for_better_day if daily_survey.q7_action_for_better_day else '-' }}</p>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-secondary" role="alert">
+                Дневной опрос за {{ view_date }} не найден.
+            </div>
+        {% endif %}
+
+        {# Отображение Рекомендаций #}
+        {% if recommendations_for_date %}
+            <div class="data-section">
+                <h3><i class="fas fa-lightbulb mr-2"></i>Рекомендации за день</h3>
+                {% for rec in recommendations_for_date %}
+                    <div class="data-item recommendation-item mb-3 p-3 border rounded bg-light"> {# Изменен фон на bg-light #}
+                        {{ rec.text | safe }}
+                    </div>
+                     {% if not loop.last %}
+                        <hr class="my-3">
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% else %}
+            {# Можно не выводить ничего, если рекомендаций нет, или вывести сообщение #}
+            <!-- <div class="alert alert-info" role="alert">Рекомендации за {{ view_date }} пока отсутствуют.</div> -->
+        {% endif %}
+
+        <a href="{{ url_for('index') }}" class="back-link"><i class="fas fa-arrow-left mr-2"></i>Вернуться на главную</a>
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% endblock %}

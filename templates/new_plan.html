@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Утренний план - Reflect Wise{% endblock %}
+
+{% block head_extra %}
+    {# Стили, специфичные для этой страницы, адаптированные для светлой темы #}
+    <style>
+        /* .container стилизуется через base.html и Bootstrap классы */
+        h1, h2, h4 { color: #007bff; /* Стандартный синий Bootstrap */ text-align: center; margin-bottom: 20px; }
+        h4 { text-align: left; font-size: 1.2rem; margin-top: 20px; }
+        .logo-placeholder { /* Замените на ваш реальный логотип, если он есть */
+            display: block; margin: 0 auto 20px auto; width: 60px; height: 60px; 
+            background-color: #007bff; /* Пример цвета */
+            border-radius: 50%; 
+            line-height: 60px; text-align: center; color: white; font-weight: bold;
+        }
+        /* .btn-primary стилизуется Bootstrap */
+        .back-link { display: block; margin-top: 20px; text-align: center; color: #007bff; font-weight: bold; }
+        .back-link:hover { text-decoration: underline; }
+        .date-carousel { display: flex; justify-content: center; align-items: center; margin-bottom: 25px; flex-wrap: wrap; }
+        .date-carousel-item { 
+            padding: 8px 12px; margin: 5px; border: 1px solid #dee2e6; /* Bootstrap default border color */ 
+            border-radius: 5px; cursor: pointer; background-color: #f8f9fa; /* Bootstrap bg-light */ 
+            color: #212529; /* Bootstrap default text color */ text-decoration: none; font-size: 0.9em; 
+        }
+        .date-carousel-item:hover { background-color: #e9ecef; /* Bootstrap slightly darker light */ color: #000; }
+        .date-carousel-item.selected { background-color: #007bff; color: #fff; border-color: #007bff; font-weight: bold; }
+        .task-list-item { background-color: #f8f9fa; border: 1px solid #dee2e6; padding: 8px 12px; border-radius: 5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .task-list-item .form-check-label { color: #212529; }
+        .manual-task-input { margin-bottom: 10px; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container card shadow-sm"> {# Используем Bootstrap классы для контейнера и тени #}
+        <div class="text-center mb-4">
+            <div class="logo-placeholder">RW</div> {# Замените на ваш логотип, если есть #}
+            <h1>Утренние вопросы (настрой на день)</h1>
+        </div>
+
+        <form method="post" id="planForm">
+            <div class="form-group">
+                <label for="selected_date_display">Дата плана:</label>
+                <div class="date-carousel">
+                    {% for date_option in carousel_dates %}
+                        <a href="{{ url_for('new_plan', date=date_option.iso_value) }}"
+                           class="date-carousel-item {% if date_option.is_selected %}selected{% endif %}"
+                           data-date-iso="{{ date_option.iso_value }}">
+                            {{ date_option.display_text }}
+                        </a>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="selected_date" id="selected_date_hidden" value="{{ selected_date_iso }}">
+            </div>
+            <hr class="my-3"> {# Bootstrap класс для hr #}
+
+            <!-- Секция выбора задач удалена -->
+
+            <div class="form-group">
+                <label for="morning_q1">1. Как я могу сделать сегодняшний день немного лучше, чем вчерашний?</label>
+                <small class="d-block text-muted mb-1">Стимулирует постоянное улучшение.</small>
+                <textarea class="form-control" id="morning_q1" name="morning_q1" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="morning_q2">2. Какое качество или mindset мне особенно пригодится сегодня?</label>
+                <small class="d-block text-muted mb-1">Напоминает о личностном росте.</small>
+                <textarea class="form-control" id="morning_q2" name="morning_q2" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="morning_q3">3. Кому я могу сегодня помочь или сделать приятное?</label>
+                <small class="d-block text-muted mb-1">Развивает доброту и социальные связи.</small>
+                <textarea class="form-control" id="morning_q3" name="morning_q3" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="morning_q4">4. Что меня сегодня вдохновляет или за что я уже сейчас благодарен?</label>
+                <small class="d-block text-muted mb-1">Запускает день с позитива.</small>
+                <textarea class="form-control" id="morning_q4" name="morning_q4" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="morning_q5">5. Как я позабочусь о своем физическом и ментальном здоровье сегодня?</label>
+                <small class="d-block text-muted mb-1">Напоминает о балансе.</small>
+                <textarea class="form-control" id="morning_q6" name="morning_q6" rows="2"></textarea>
+            </div>
+            <hr class="my-3">
+            <div>
+                <h4><i class="fas fa-plus-circle mr-2"></i>Дополнительно: Добавить новую привычку</h4>
+                <p class="text-muted small">Хотите начать формировать новую привычку прямо сейчас? Вы можете добавить ее здесь, и она появится в вашем трекере привычек.</p>
+                <button type="button" class="btn btn-outline-success btn-sm" data-toggle="modal" data-target="#addHabitModalFromPlan">
+                    <i class="fas fa-plus"></i> Добавить новую привычку
+                </button>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block mt-4"><i class="fas fa-save mr-2"></i>Сохранить план</button>
+        </form>
+
+        <a href="{{ url_for('index') }}" class="back-link"><i class="fas fa-arrow-left mr-2"></i>Вернуться на главную</a>
+    </div>
+
+    <!-- Модальное окно для добавления привычки (аналогично habits.html) -->
+    <div class="modal fade" id="addHabitModalFromPlan" tabindex="-1" aria-labelledby="addHabitModalLabelPlan" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addHabitModalLabelPlan">Добавить новую привычку</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="addHabitFormFromPlan">
+                        <div class="form-group">
+                            <label for="habitNamePlan">Название привычки</label>
+                            <input type="text" class="form-control" id="habitNamePlan" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="habitDescriptionPlan">Описание (опционально)</label>
+                            <textarea class="form-control" id="habitDescriptionPlan" name="description" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="habitTargetDaysPlan">Цель формирования (дней)</label>
+                            <input type="number" class="form-control" id="habitTargetDaysPlan" name="formation_target_days" value="14" min="7" max="365" required>
+                            <small class="form-text text-muted">Рекомендуется от 14 до 66 дней.</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="saveNewHabitBtnFromPlan">Сохранить привычку</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        // Функции addManualTask и removeManualTask удалены, т.к. задачи управляются в другом месте
+
+        // JavaScript для сохранения новой привычки из модального окна на странице плана
+        const saveNewHabitBtnFromPlan = document.getElementById('saveNewHabitBtnFromPlan');
+        if (saveNewHabitBtnFromPlan) {
+            saveNewHabitBtnFromPlan.addEventListener('click', function () {
+                const form = document.getElementById('addHabitFormFromPlan');
+                const name = form.querySelector('[name="name"]').value;
+                const description = form.querySelector('[name="description"]').value;
+                const formation_target_days = form.querySelector('[name="formation_target_days"]').value;
+
+                if (!name.trim()) {
+                    alert('Название привычки не может быть пустым.');
+                    return;
+                }
+
+                fetch("{{ url_for('create_habit') }}", { // Используем тот же эндпоинт
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json', 
+                        // Передаем CSRF-токен, если он есть (Flask-WTF)
+                        'X-CSRFToken': '{{ csrf_token() if csrf_token else "" }}' 
+                    },
+                    body: JSON.stringify({ name, description, formation_target_days })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.habit) {
+                        $('#addHabitModalFromPlan').modal('hide');
+                        alert('Привычка "' + data.habit.name + '" успешно добавлена! Вы найдете ее в Трекере Привычек.');
+                        form.reset(); // Очищаем форму
+                    } else {
+                        alert(data.error || 'Не удалось создать привычку.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка создания привычки из плана:', error);
+                    alert('Произошла ошибка при создании привычки.');
+                });
+            });
+        }
+    </script>
+{% endblock %}

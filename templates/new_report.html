@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Вечерний отчет - Reflect Wise{% endblock %}
+
+{% block head_extra %}
+    {# Стили, специфичные для этой страницы, адаптированные для светлой темы #}
+    <style>
+        /* .container стилизуется через base.html и Bootstrap классы */
+        h1, h2 { color: #007bff; /* Стандартный синий Bootstrap */ text-align: center; margin-bottom: 20px; }
+        .logo-placeholder { /* Замените на ваш реальный логотип, если он есть */
+            display: block; margin: 0 auto 20px auto; width: 60px; height: 60px; 
+            background-color: #007bff; /* Пример цвета */
+            border-radius: 50%; 
+            line-height: 60px; text-align: center; color: white; font-weight: bold;
+        }
+        /* .btn-primary стилизуется Bootstrap */
+        .back-link { display: block; margin-top: 20px; text-align: center; color: #007bff; font-weight: bold; }
+        .back-link:hover { text-decoration: underline; }
+        .date-carousel { display: flex; justify-content: center; align-items: center; margin-bottom: 25px; flex-wrap: wrap; }
+        .date-carousel-item { 
+            padding: 8px 12px; margin: 5px; border: 1px solid #dee2e6; /* Bootstrap default border color */ 
+            border-radius: 5px; cursor: pointer; background-color: #f8f9fa; /* Bootstrap bg-light */ 
+            color: #212529; /* Bootstrap default text color */ text-decoration: none; font-size: 0.9em; 
+        }
+        .date-carousel-item:hover { background-color: #e9ecef; /* Bootstrap slightly darker light */ color: #000; }
+        .date-carousel-item.selected { background-color: #007bff; color: #fff; border-color: #007bff; font-weight: bold; }
+        .task-review-item { background-color: #f8f9fa; padding: 10px; border-radius: 5px; margin-bottom: 10px; border: 1px solid #dee2e6;}
+        .task-review-item label { font-size: 0.9em; margin-bottom: 0.3rem; }
+        .task-review-item .form-control { font-size: 0.9em; padding: 0.375rem 0.75rem; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {# Контейнер .container уже есть в base.html, но здесь он с кастомными стилями, так что оставляем его, но убираем отступы, которые дает base.html #}
+    <div class="container card shadow-sm"> {# Используем Bootstrap классы для контейнера и тени #}
+        <div class="text-center mb-4">
+            <div class="logo-placeholder">RW</div> {# Замените на ваш логотип, если есть #}
+            <h1>Вечерние вопросы</h1>
+        </div>
+
+        <form method="post" id="reportForm">
+            <div class="form-group">
+                <label for="selected_date_display">Дата отчета:</label>
+                <div class="date-carousel">
+                    {% for date_option in carousel_dates %}
+                        <a href="{{ url_for('new_report', date=date_option.iso_value) }}" 
+                           class="date-carousel-item {% if date_option.is_selected %}selected{% endif %}"
+                           data-date-iso="{{ date_option.iso_value }}">
+                            {{ date_option.display_text }}
+                        </a>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="selected_date" id="selected_date_hidden" value="{{ selected_date_iso }}">
+            </div>
+
+            <hr class="my-3"> {# Bootstrap класс для hr #}
+
+            <!-- Секция чекина по задачам удалена -->
+            <!-- Поле report.reviewed_tasks больше не используется для новых отчетов -->
+
+            <div class="form-group">
+                <label for="evening_q1">1. Что сегодня получилось лучше всего?</label>
+                <small class="d-block text-muted mb-1">Фиксирует успехи, укрепляет уверенность.</small>
+                <textarea class="form-control" id="evening_q1" name="evening_q1" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="evening_q2">2. Где я сегодня вышел из зоны комфорта?</label>
+                <small class="d-block text-muted mb-1">Отслеживает рост через небольшие вызовы.</small>
+                <textarea class="form-control" id="evening_q2" name="evening_q2" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="evening_q3">3. Что я понял(а) сегодня о себе или жизни?</label>
+                <small class="d-block text-muted mb-1">Накопление мудрости через опыт.</small>
+                <textarea class="form-control" id="evening_q3" name="evening_q3" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="evening_q4">4. Какие моменты дня принесли мне радость или умиротворение?</label>
+                <small class="d-block text-muted mb-1">Учит замечать позитив в мелочах.</small>
+                <textarea class="form-control" id="evening_q4" name="evening_q4" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="evening_q5">5. Что я мог(ла) бы сделать иначе для более удачного дня?</label>
+                <small class="d-block text-muted mb-1">Анализ без самокритики, только улучшение.</small>
+                <textarea class="form-control" id="evening_q5" name="evening_q5" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="evening_q6">6. Кому и за что я особенно благодарен(а) сегодня?</label>
+                <small class="d-block text-muted mb-1">Закрепляет привычку благодарности.</small>
+                <textarea class="form-control" id="evening_q6" name="evening_q6" rows="2"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block mt-4"><i class="fas fa-save mr-2"></i>Сохранить отчет</button>
+        </form>
+
+        <a href="{{ url_for('index') }}" class="back-link"><i class="fas fa-arrow-left mr-2"></i>Вернуться на главную</a>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+    </script>
+{% endblock %}
