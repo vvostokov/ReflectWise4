@@ -42,7 +42,7 @@ class MockUser:
 # Эту строку нужно ЗАКОММЕНТИРОВАТЬ или УДАЛИТЬ после того, как таблицы будут созданы в БД на Render.
 # Она создаст таблицы DailyReport, Plan, EmotionalReport, User.
 
-#Base.metadata.create_all(engine) # Убедитесь, что таблица Recommendation также создается
+Base.metadata.create_all(engine) # Убедитесь, что таблица Recommendation также создается
 
 
 # Функция для получения сессии базы данных (импортируется из models.py)
@@ -2174,10 +2174,19 @@ def profile_page(current_user_id):
         if not user:
             flash("Пользователь не найден.", "danger")
             return redirect(url_for('logout'))
-        
-        user_achievements_earned = db.query(UserAchievement).filter_by(user_id=current_user_id).order_by(desc(UserAchievement.earned_at)).all()
-        
-        # Доступные темы (можно вынести в конфигурацию или определить здесь)
+
+        # Достижения
+        user_achievements_earned = (
+            db.query(UserAchievement)
+            .filter_by(user_id=current_user_id)
+            .order_by(desc(UserAchievement.earned_at))
+            .all()
+        )
+
+        # Статистика активности
+        reports_count = db.query(sqlalchemy_func.count()).select_from(DailyReport).filter_by(user_id=current_user_id).scalar() or 0
+        habits_count = db.query(sqlalchemy_func.count()).select_from(Habit).filter_by(user_id=current_user_id).scalar() or 0
+
         available_themes = {
             'litera': 'Litera (Светлая)',
             'darkly': 'Darkly (Темная)',
@@ -2200,13 +2209,46 @@ def profile_page(current_user_id):
             'united': 'United (Объединенная)',
             'yeti': 'Yeti (Йети)'
         }
-        return render_template('profile.html', user=user, achievements=user_achievements_earned, available_themes=available_themes)
+
+        return render_template(
+            'profile.html',
+            user=user,
+            achievements=user_achievements_earned,
+            available_themes=available_themes,
+            reports_count=reports_count,
+            habits_count=habits_count
+        )
     except Exception as e:
+        app.logger.exception("Error in profile_page:")
         print(f"Ошибка на странице профиля: {e}")
         flash("Ошибка загрузки профиля.", "danger")
         return redirect(url_for('index'))
     finally:
         db.close()
+
+
+@app.route('/profile/update', methods=['POST'])
+@login_required_custom
+def update_profile(current_user_id):
+    db: SessionLocal = next(get_db())
+    try:
+        user = db.query(User).filter_by(id=current_user_id).first()
+        if not user:
+            flash("Пользователь не найден.", "danger")
+            return redirect(url_for('logout'))
+
+        user.first_name = request.form.get('first_name') or user.first_name
+        user.username = request.form.get('username') or user.username
+        db.commit()
+        flash("Профиль успешно обновлён!", "success")
+    except Exception as e:
+        db.rollback()
+        print(f"Ошибка обновления профиля: {e}")
+        flash("Не удалось обновить профиль.", "danger")
+    finally:
+        db.close()
+    return redirect(url_for('profile_page'))
+
 
 @app.route('/profile/update_theme', methods=['POST'])
 @login_required_custom
@@ -2218,11 +2260,10 @@ def update_theme(current_user_id):
         if not user:
             flash("Пользователь не найден.", "danger")
             return redirect(url_for('logout'))
-        
-        # Здесь можно добавить проверку, что new_theme одна из доступных, если нужно
+
         user.theme = new_theme
         db.commit()
-        session['user_theme'] = new_theme # Обновляем тему в сессии для немедленного применения
+        session['user_theme'] = new_theme
         flash("Тема оформления обновлена.", "success")
     except Exception as e:
         db.rollback()

@@ -3,21 +3,28 @@
 {% block title %}Главная - Reflect Wise{% endblock %}
 
 {% block head_extra %}
-    {# Стили, специфичные для этой страницы, адаптированные для светлой темы #}
+    {# Стили, специфичные для этой страницы #}
     <style>
-        /* .container стилизуется через base.html и Bootstrap классы */
-        .logo-placeholder { /* Замените на ваш реальный логотип, если он есть */
-            display: block; margin: 0 auto 20px auto; width: 80px; height: 80px; 
-            background-color: #007bff; /* Пример цвета */
-            border-radius: 50%; 
-            line-height: 80px; text-align: center; color: white; font-weight: bold; font-size: 2rem;
+        /* Основные элементы карточек и адаптивность */
+        .logo-placeholder {
+            display: block;
+            margin: 0 auto 20px auto;
+            width: 80px;
+            height: 80px;
+            background-color: #007bff;
+            border-radius: 50%;
+            line-height: 80px;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            font-size: 2rem;
         }
         .user-info {
             margin-bottom: 20px;
             padding: 15px;
-            background-color: #e9ecef; /* Светлый фон для информации о пользователе (Bootstrap alert-light style) */
-            color: #0c5460; /* Темный текст для контраста (Bootstrap alert-info text color) */
-            border-left: 4px solid #28a745; /* Зеленая полоса (успех) */
+            background-color: #e9ecef;
+            color: #0c5460;
+            border-left: 4px solid #28a745;
             border-radius: 8px;
             text-align: center;
         }
@@ -26,72 +33,80 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
-            text-decoration: none;            
+            text-decoration: none;
             padding: 20px;
             border-radius: 8px;
             transition: background-color 0.3s ease, transform 0.2s ease;
-            color: #212529; /* Стандартный цвет текста Bootstrap */
+            color: #212529;
         }
+        .action-item.card { cursor: pointer; }
         .action-item:hover {
-            background-color: #e9ecef; /* Светло-серый фон при наведении */
-            color: #0056b3; /* Темно-синий текст при наведении */
+            background-color: #e9ecef;
+            color: #0056b3;
             text-decoration: none;
             transform: translateY(-3px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
         }
         .action-item i {
             margin-bottom: 15px;
-            color: #007bff; /* Основной синий цвет для иконок */
+            color: #007bff;
         }
         .action-item:hover i {
-             color: #0056b3; /* Темно-синий для иконок при наведении */
+             color: #0056b3;
         }
-        .action-item p {
-            margin: 0;
-            font-weight: bold;
-        }
-        /* Стили для .date-form .form-control и button будут наследоваться от Bootstrap Litera */
+        .action-item p { margin: 0; font-weight: bold; }
+
         .recommendation-section {
             margin-top: 40px;
             padding: 20px;
-            background-color: #e9ecef; /* Светлый фон для секции рекомендаций */
-            border-left: 4px solid #17a2b8; /* Голубая полоса (инфо) */
+            background-color: #e9ecef;
+            border-left: 4px solid #17a2b8;
             border-radius: 8px;
         }
-         .recommendation-section h3 {
-             color: #17a2b8; /* Цвет заголовка рекомендаций */
-             margin-bottom: 15px;
-         }
-         .recommendation-content {
-             color: #212529; /* Стандартный цвет текста */
-         }
+        .recommendation-section h3 { color: #17a2b8; margin-bottom: 15px; }
+        .recommendation-content { color: #212529; }
+
+        /* Центрирование формы даты на маленьких экранах */
+        @media (max-width: 576px) {
+            .date-form .form-control { width: 100%; margin-bottom: 10px; }
+            .date-form .btn { width: 100%; }
+        }
     </style>
 {% endblock %}
 
 {% block content %}
-    <div class="container card shadow-sm p-4"> {# Используем Bootstrap классы для контейнера и тени #}
+    <div class="container card shadow-sm p-4">
         <h1 class="text-primary text-center mb-3">Reflect Wise</h1>
         <h2 class="text-secondary text-center mb-4">
             {{ user.first_name if user else "Гость" }}, добро пожаловать!
         </h2>
 
         <div class="text-center mb-4">
-            <div class="logo-placeholder">RW</div> {# Замените на ваш логотип, если есть #}
+            <div class="logo-placeholder">RW</div>
             <p class="lead text-muted">Ваш интеллектуальный помощник для ежедневной рефлексии и осознанного планирования.</p>
         </div>
 
-        {# Отображаем имя пользователя, если объект user передан (из web_app.py) #}
-        {% if user and session.user_id %} {# Дополнительная проверка на сессию, т.к. user может быть мок-объектом #}
+        {% if user and session.user_id %}
             <div class="user-info">
                 Привет, {{ user.first_name }}! {% if user.username %}(@{{ user.username }}){% endif %}
             </div>
         {% endif %}
 
-        {# Секция с основными действиями в виде карточек или блоков #}
         <div class="row mt-5">
-            {# Кнопка "Составить план на день" #}
+            <!-- Прямой внешний линк: /quests -->
             <div class="col-md-6 col-lg-4 mb-4">
-                <a href="{{ url_for('new_plan') }}" class="action-item card"> {# Убраны bg-dark text-light #}
+                <a href="http://127.0.0.1:5000/quests" class="action-item card">
+                    <div class="card-body">
+                        <i class="fas fa-compass fa-3x mb-3"></i>
+                        <h5 class="card-title">Квесты (внешняя)</h5>
+                        <p class="card-text text-muted">Перейти к отдельному модулю квестов (локальный сервис).</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Составить план на день -->
+            <div class="col-md-6 col-lg-4 mb-4">
+                <a href="{{ url_for('new_plan') }}" class="action-item card">
                     <div class="card-body">
                         <i class="fas fa-list-check fa-3x mb-3"></i>
                         <h5 class="card-title">Составить план на день</h5>
@@ -99,37 +114,52 @@
                     </div>
                 </a>
             </div>
-             {# Кнопка "Утренний ритуал" #}
+
+            <!-- Квесты (внутренний маршрут) -->
+            <div class="col-md-6 col-lg-4 mb-4">
+                <a href="{{ url_for('quests_page') }}" class="action-item card">
+                    <div class="card-body">
+                        <i class="fas fa-tasks fa-3x mb-3"></i>
+                        <h5 class="card-title">Квесты</h5>
+                        <p class="card-text text-muted">Различные квесты для развития.</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Утренний ритуал -->
             <div class="col-md-6 col-lg-4 mb-4">
                 <a href="{{ url_for('morning_ritual_page') }}" class="action-item card">
                     <div class="card-body">
-                        <i class="fas fa-sun fa-3x mb-3"></i> {# Иконка солнца #}
+                        <i class="fas fa-sun fa-3x mb-3"></i>
                         <h5 class="card-title">Утренний ритуал</h5>
                         <p class="card-text text-muted">Настройтесь на день и сгенерируйте ритуал с AI.</p>
                     </div>
                 </a>
             </div>
-            {# Кнопка "Задачи Дня" #}
+
+            <!-- Задачи дня -->
             <div class="col-md-6 col-lg-4 mb-4">
                 <a href="{{ url_for('daily_tasks_manager') }}" class="action-item card">
-                     <div class="card-body">
+                    <div class="card-body">
                         <i class="fas fa-check-double fa-3x mb-3"></i>
                         <h5 class="card-title">Задачи Дня</h5>
                         <p class="card-text text-muted">Управляйте задачами из всех источников в одном месте.</p>
                     </div>
                 </a>
             </div>
-            {# Кнопка "Дневной опрос" #}
+
+            <!-- Дневной опрос -->
             <div class="col-md-6 col-lg-4 mb-4">
                 <a href="{{ url_for('new_daily_survey') }}" class="action-item card">
-                     <div class="card-body">
+                    <div class="card-body">
                         <i class="fas fa-clipboard-question fa-3x mb-3"></i>
                         <h5 class="card-title">Дневной опрос</h5>
-                        <p class="card-text text-muted">Ответьте на несколько вопросов для рефлексии в течение дня.</p>
+                        <p class="card-text text-muted">Ответьте на вопросы для рефлексии в течение дня.</p>
                     </div>
                 </a>
             </div>
-            {# Кнопка "Заполнить ежедневный отчет" #}
+
+            <!-- Заполнить ежедневный отчет -->
             <div class="col-md-6 col-lg-4 mb-4">
                 <a href="{{ url_for('new_report') }}" class="action-item card">
                     <div class="card-body">
@@ -139,17 +169,19 @@
                     </div>
                 </a>
             </div>
-            {# Кнопка "Планировщик" #}
+
+            <!-- Планировщик -->
             <div class="col-md-6 col-lg-4 mb-4">
                 <a href="{{ url_for('planning_page') }}" class="action-item card">
                     <div class="card-body">
                         <i class="fas fa-sitemap fa-3x mb-3"></i>
                         <h5 class="card-title">Планировщик</h5>
-                        <p class="card-text text-muted">Миссии, проекты, задачи с иерархией и AI.</p>
+                        <p class="card-text text-muted">Миссии, проекты и задачи с иерархией и AI.</p>
                     </div>
                 </a>
             </div>
-            {# Кнопка "Мои рекомендации" #}
+
+            <!-- Мои рекомендации -->
             <div class="col-md-6 col-lg-4 mb-4">
                 <a href="{{ url_for('recommendations') }}" class="action-item card">
                     <div class="card-body">
@@ -159,17 +191,19 @@
                     </div>
                 </a>
             </div>
-            {# Кнопка "Квест Развития Сфер" #}
+
+            <!-- Квест Развития Сфер -->
             <div class="col-md-6 col-lg-4 mb-4">
                 <a href="{{ url_for('sphere_quest_page') }}" class="action-item card">
                     <div class="card-body">
-                        <i class="fas fa-gem fa-3x mb-3"></i> {# Иконка драгоценного камня или звезды #}
+                        <i class="fas fa-gem fa-3x mb-3"></i>
                         <h5 class="card-title">Квест Развития Сфер</h5>
                         <p class="card-text text-muted">Получайте ежедневные задачи для гармоничного роста.</p>
                     </div>
                 </a>
             </div>
-            {# Кнопка "Трекер Привычек" #}
+
+            <!-- Трекер привычек -->
             <div class="col-md-6 col-lg-4 mb-4">
                 <a href="{{ url_for('habits_page') }}" class="action-item card">
                     <div class="card-body">
@@ -179,7 +213,8 @@
                     </div>
                 </a>
             </div>
-            {# Кнопка "Профиль Пользователя" #}
+
+            <!-- Профиль -->
             <div class="col-md-6 col-lg-4 mb-4">
                 <a href="{{ url_for('profile_page') }}" class="action-item card">
                     <div class="card-body">
@@ -189,13 +224,14 @@
                     </div>
                 </a>
             </div>
-             {# Форма "Просмотреть данные за дату" #}
-            <div class="col-md-6 col-lg-4 mx-auto mb-4"> {# mx-auto для центрирования #}
-                <div class="action-item card date-form"> {# Убраны bg-dark text-light #}
+
+            <!-- Просмотреть данные за дату -->
+            <div class="col-md-6 col-lg-4 mx-auto mb-4">
+                <div class="action-item card date-form">
                     <div class="card-body">
                         <i class="fas fa-calendar fa-3x mb-3"></i>
                         <h5 class="card-title">Просмотреть записи</h5>
-                         <p class="card-text text-muted">Выберите дату для просмотра прошлых отчетов и планов.</p>
+                        <p class="card-text text-muted">Выберите дату для просмотра прошлых отчетов и планов.</p>
                         <form action="{{ url_for('view_data', view_date=date.today().strftime('%Y-%m-%d')) }}" method="get" class="form-inline justify-content-center mt-3">
                             <input type="date" id="view_date" name="view_date" value="{{ date.today().strftime('%Y-%m-%d') }}" class="form-control mr-2">
                             <button type="submit" class="btn btn-primary"><i class="fas fa-eye mr-2"></i>Посмотреть</button>
@@ -203,7 +239,8 @@
                     </div>
                 </div>
             </div>
-             {# Секция для рекомендаций #}
+
+            <!-- Recommendation container -->
             <div class="col-12">
                  <div id="recommendation-container" class="recommendation-section alert alert-info" style="display:none;">
                      <h3><i class="fas fa-lightbulb fa-lg mr-2"></i>Рекомендация дня:</h3>
@@ -215,95 +252,40 @@
 {% endblock %}
 
 {% block scripts %}
-
-    {# Скрипт для получения рекомендаций по AJAX #}
+    {# Скрипт для получения рекомендаций по AJAX и базовые обработчики #}
     <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Попробуем получить рекомендацию (если пользователь авторизован)
+            fetchRecommendation();
+        });
+
         function fetchRecommendation() {
-            // Проверяем, авторизован ли пользователь, прежде чем запрашивать рекомендации
-            // Это можно сделать, например, проверяя наличие элемента с user-info или
-            // отправляя запрос на защищенный эндпоинт, который вернет статус авторизации.
-            // Для простоты сейчас предполагаем, что если пользователь на этой странице, он авторизован.
-
-            // В более надежной реализации, сервер должен отправлять статус авторизации
-            // вместе с рендерингом страницы, или AJAX эндпоинт должен сам проверять сессию.
-            // Сейчас полагаемся на наличие user-info элемента.
-             if ($('.user-info').length === 0) {
-                 console.log("Пользователь не авторизован, опрос рекомендаций не запущен.");
-                 return; // Прекращаем опрос, если пользователь не авторизован
-             }
-
-
-            $.ajax({
-                url: '{{ url_for("recommendations") }}', // Используем url_for для генерации URL к маршруту рекомендаций
+            // Попытка получить рекомендации от эндпоинта /api/recommendation (замени при необходимости)
+            // Если нужен другой эндпоинт, поправь URL ниже на действительный
+            fetch('/api/get_daily_recommendation', {
                 method: 'GET',
-                success: function(data) {
-                    // В текущей реализации recommendations() возвращает render_template, а не JSON.
-                    // Чтобы AJAX работал, маршрут recommendations должен возвращать JSON
-                    // с рекомендацией или статусом.
-                    // Временно, этот AJAX скрипт не будет работать, пока маршрут recommendations
-                    // не будет изменен для возврата JSON.
-                    // Предполагаемый формат ответа: { "recommendation": "HTML_контент_рекомендации" }
-
-                    // Ниже код, который будет работать, если recommendations() возвращает JSON:
-                    /*
-                    if (data && data.recommendation) {
-                        // Если есть рекомендация, отображаем ее
-                        $('#recommendation-content').html(data.recommendation);
-                        $('#recommendation-container').show();
-                        // Опрашиваем снова через более длительное время после получения рекомендации
-                        setTimeout(fetchRecommendation, 60000); // Опрашиваем каждые 60 секунд после получения
-                    } else {
-                        // Если рекомендации пока нет, опрашиваем чаще
-                        $('#recommendation-container').hide(); // Скрываем контейнер, если рекомендаций нет
-                        setTimeout(fetchRecommendation, 5000); // Опрашиваем каждые 5 секунд, пока не появится
-                    }
-                    */
-
-                    // В текущей реализации, маршрут recommendations рендерит HTML.
-                    // Этот AJAX запрос просто получит весь HTML страницы рекомендаций.
-                    // Чтобы отобразить только рекомендацию, нужно либо изменить маршрут recommendations
-                    // на возврат JSON, либо парсить полученный HTML.
-                    // Пока просто выведем сообщение:
-                    console.log("AJAX запрос к /recommendations успешно выполнен, но маршрут возвращает HTML, а не JSON.");
-                    // Чтобы рекомендации отображались, маршрут recommendations должен быть изменен.
-                    // Пока оставим опрос, но он не будет обновлять контент правильно.
-                     setTimeout(fetchRecommendation, 10000); // Повторяем попытку через 10 секунд
-                },
-                error: function(error) {
-                    console.error('Ошибка при получении рекомендации:', error);
-                    // В случае ошибки, повторяем попытку позже
-                    $('#recommendation-container').hide(); // Скрываем контейнер при ошибке
-                    setTimeout(fetchRecommendation, 10000); // Повторяем попытку через 10 секунд
+                headers: { 'Accept': 'application/json' }
+            }).then(function(resp){
+                if (!resp.ok) throw new Error('Нет данных или неавторизован');
+                return resp.json();
+            }).then(function(data){
+                if (data && data.recommendation) {
+                    document.getElementById('recommendation-content').innerHTML = data.recommendation;
+                    document.getElementById('recommendation-container').style.display = 'block';
                 }
+            }).catch(function(err){
+                // console.log('Recommendation not available: ', err);
+                // Молчаливо игнорируем — рекомендация необязательна
             });
         }
 
-        $(document).ready(function() {
-            // Запускаем первоначальный опрос, только если пользователь авторизован
-            // (Проверка авторизации должна быть на стороне сервера,
-            // но для AJAX запроса можно добавить клиентскую проверку, если применимо)
-             // Например, если элемент .user-info виден:
-             if ($('.user-info').length > 0) { // Проверяем, существует ли элемент .user-info
-                  // fetchRecommendation(); // Временно закомментировано, пока маршрут recommendations не возвращает JSON
-                  console.log("AJAX опрос рекомендаций временно отключен, пока маршрут /recommendations не возвращает JSON.");
-             } else {
-                 // Если пользователь не авторизован (не видит user-info), не запускаем опрос
-                 console.log("Пользователь не авторизован, опрос рекомендаций не запущен.");
-             }
-
-             // Обработка формы просмотра данных по дате
-             $('.date-form form').on('submit', function(e) {
-                 e.preventDefault(); // Предотвращаем стандартную отправку формы
-
-                 var selectedDate = $('#view_date').val();
-                 if (selectedDate) {
-                     // Генерируем URL для маршрута view_data с выбранной датой
-                     var viewUrl = "{{ url_for('view_data', view_date='PLACEHOLDER') }}".replace('PLACEHOLDER', selectedDate);
-                     window.location.href = viewUrl; // Переходим на страницу просмотра данных
-                 } else {
-                     alert('Пожалуйста, выберите дату.'); // Или используйте более красивое модальное окно
-                 }
-             });
+        // Пример: обработка клика на карточке (делегирование)
+        document.addEventListener('click', function(e){
+            var a = e.target.closest('a.action-item');
+            if (!a) return;
+            // Если ссылка ведет на внешний локальный URL и нужно открыть в новой вкладке, можно:
+            // if (a.href && a.href.startsWith('http://127.0.0.1')) { window.open(a.href, '_blank'); e.preventDefault(); }
+            // Но по умолчанию оставим стандартное поведение.
         });
     </script>
 {% endblock %}
